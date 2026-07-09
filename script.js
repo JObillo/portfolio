@@ -1,10 +1,12 @@
 // ============================================================
 // script.js
-// Two independent features live here:
+// Three independent features live here:
 //   1. Scroll-reveal — cards fade/slide in as they enter view.
 //   2. Email modal — opens a contact form dialog and sends it
 //      through Web3Forms instead of leaving the page.
-// Both respect prefers-reduced-motion.
+//   3. Tech stack "See All" toggle — swaps between the auto-
+//      scrolling carousel and a static grid of every logo.
+// All three respect prefers-reduced-motion.
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -240,5 +242,30 @@ document.addEventListener('DOMContentLoaded', function () {
         setStatus('Network error. Please check your connection and try again.', 'error');
       });
   });
+
+  // ---------- 3. TECH STACK "SEE ALL" TOGGLE ----------
+  const techToggleBtn = document.getElementById('techToggleBtn');
+  const techCarousel = document.getElementById('techCarousel');
+  const techGridWrapper = document.getElementById('techGridWrapper');
+
+  if (techToggleBtn && techCarousel && techGridWrapper) {
+    techToggleBtn.addEventListener('click', function () {
+      // Read the current state off the button itself, then flip it.
+      const isExpanded = techToggleBtn.getAttribute('aria-expanded') === 'true';
+      const expand = !isExpanded;
+
+      // The actual open/close animation is handled by CSS (the
+      // "is-expanded" class on .tech-grid-wrapper in style.css) —
+      // this just flips which view is visible and updates the label.
+      techGridWrapper.classList.toggle('is-expanded', expand);
+      techGridWrapper.setAttribute('aria-hidden', String(!expand));
+      techCarousel.classList.toggle('is-hidden', expand);
+
+      techToggleBtn.setAttribute('aria-expanded', String(expand));
+      techToggleBtn.classList.toggle('is-expanded', expand);
+      techToggleBtn.querySelector('.tech-toggle-label').textContent =
+        expand ? 'Show Less' : 'See All';
+    });
+  }
 
 });

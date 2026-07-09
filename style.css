@@ -512,6 +512,103 @@ main {
   object-fit: contain;
 }
 
+/* Hides the carousel entirely while the static grid view is open.
+   JS toggles this class from script.js. */
+.tech-carousel.is-hidden {
+  display: none;
+}
+
+/* ============ TECH STACK: "SEE ALL" GRID + TOGGLE ============ */
+
+/* Wrapper that animates open/closed using the "0fr -> 1fr" grid-row
+   trick. This lets it smoothly animate to "auto" height, which a
+   plain max-height transition can't do without JS measuring pixels. */
+.tech-grid-wrapper {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.tech-grid-wrapper.is-expanded {
+  grid-template-rows: 1fr;
+}
+
+/* This inner element is what actually gets visually clipped while
+   the row above animates between 0fr and 1fr. */
+.tech-grid-inner {
+  overflow: hidden;
+}
+
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 16px;
+  padding-top: 24px;
+}
+
+.tech-grid .tech-item {
+  white-space: normal; /* labels can wrap here, unlike the carousel */
+}
+
+/* Row that holds the "See All / Show Less" button — now aligned to
+   the right instead of centered, like a quiet "more info" link. */
+.tech-toggle-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* Minimal, text-first button. No background, no border — it should
+   read as a small link, not a boxy button. */
+.tech-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+
+  /* This is what creates the underline-on-hover effect below */
+  position: relative;
+}
+
+/* The "unique" touch: a thin underline that grows in from the left
+   on hover, instead of just changing color. Feels more custom than
+   a plain :hover color swap. */
+.tech-toggle-btn::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-text);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.tech-toggle-btn:hover {
+  color: var(--color-text);
+}
+
+.tech-toggle-btn:hover::after {
+  transform: scaleX(1);
+}
+
+.tech-toggle-icon {
+  transition: transform 0.25s ease;
+}
+
+.tech-toggle-btn.is-expanded .tech-toggle-icon {
+  transform: rotate(180deg);
+}
+
 /* ============ SHARED SECTION HEADER ============
    Used above Projects, Certificates, and Contact — the small label,
    big headline, and centered description text. */
@@ -691,6 +788,13 @@ textarea:focus-visible {
   .tech-item--dup {
     display: none;
   }
+
+  /* The grid-row trick above relies on a transition, which is now
+     disabled — so just snap straight to the open state instead of
+     leaving it stuck collapsed. */
+  .tech-grid-wrapper.is-expanded {
+    grid-template-rows: 1fr;
+  }
 }
 
 /* ==========================================================================
@@ -707,6 +811,12 @@ textarea:focus-visible {
 
   .header__name {
     font-size: 30px;
+  }
+
+  /* 9 logos divide evenly into 3 columns = 3 tidy rows, no leftover
+     odd item on its own line. */
+  .tech-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
@@ -761,6 +871,10 @@ textarea:focus-visible {
   .tech-logo {
     width: 28px;
     height: 28px;
+  }
+
+  .tech-grid {
+    gap: 24px 20px;
   }
 }
 

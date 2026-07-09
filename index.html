@@ -89,26 +89,24 @@
       </section>
 
 <!-- ============ TECH STACK ============
-     A logo carousel: a strip of tech logos that scrolls sideways
-     forever. The trick is the JS-free CSS animation below — we
-     put the same 9 logos in the HTML TWICE back to back, then
-     slide the whole strip left by exactly 50% of its own width.
-     Since the first half and second half are identical, the exact
-     moment the animation finishes, it looks like nothing happened
-     — so it loops seamlessly forever.
+     Two views live in this section, only one visible at a time:
+
+     1. .tech-carousel — the default auto-scrolling strip (unchanged
+        from before).
+     2. .tech-grid-wrapper — a plain static grid with ALL logos,
+        revealed when "See All" is clicked. It's collapsed to 0
+        height by default and animates open via CSS (see
+        .tech-grid-wrapper in style.css) — JS just adds/removes the
+        "is-expanded" class, no height math needed.
 
      Logos are loaded from Simple Icons (cdn.simpleicons.org) — a
      free public image host for brand/tech logos. It's just an
-     <img> tag pointing to a URL, same as any other image online,
-     so it doesn't count as a JS/CSS library or framework.
-
-     Because this scrolling strip is purely decorative/visual, we
-     mark it aria-hidden="true" and provide a plain, hidden list
-     right after it (".sr-only") so screen reader users still get
-     a clean, non-moving list of the same technologies. -->
+     <img> tag pointing to a URL, so it doesn't count as a JS/CSS
+     library or framework. -->
 <section class="card" id="tech">
   <h2 class="card-title">Tech Stack</h2>
 
+  <!-- ---- VIEW 1: Carousel (default) ---- -->
   <div class="tech-carousel" id="techCarousel">
     <div class="tech-track" aria-hidden="true">
 
@@ -191,6 +189,69 @@
       </div>
 
     </div>
+  </div>
+
+  <!-- ---- VIEW 2: Static grid (shown after clicking "See All") ----
+       aria-hidden mirrors the collapsed/expanded state so screen
+       readers skip this while it's closed. No duplicate items here
+       since nothing needs to loop. -->
+  <div class="tech-grid-wrapper" id="techGridWrapper" aria-hidden="true">
+    <div class="tech-grid-inner">
+      <div class="tech-grid">
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/laravel" alt="" loading="lazy">
+          <span>Laravel</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/react" alt="" loading="lazy">
+          <span>React</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/tailwindcss" alt="" loading="lazy">
+          <span>Tailwind CSS</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/mysql" alt="" loading="lazy">
+          <span>MySQL</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/php" alt="" loading="lazy">
+          <span>PHP</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/javascript" alt="" loading="lazy">
+          <span>JavaScript</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/git" alt="" loading="lazy">
+          <span>Git</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="https://cdn.simpleicons.org/html5" alt="" loading="lazy">
+          <span>HTML5</span>
+        </div>
+        <div class="tech-item">
+          <img class="tech-logo" src="images/css-3.png" alt="" loading="lazy">
+          <span>CSS3</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- Toggle button ---- -->
+  <div class="tech-toggle-row">
+    <button
+      type="button"
+      class="tech-toggle-btn"
+      id="techToggleBtn"
+      aria-expanded="false"
+      aria-controls="techGridWrapper"
+    >
+      <span class="tech-toggle-label">See All</span>
+      <svg class="tech-toggle-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 9L12 15L18 9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
   </div>
 
   <!-- Real list for screen readers, since the carousel above is
