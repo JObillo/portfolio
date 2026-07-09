@@ -1,0 +1,777 @@
+/* ==========================================================================
+   style.css
+   Sections: Reset -> Colors -> Typography -> Layout -> Components ->
+   Page Sections -> Accessibility -> Responsive (mobile-first)
+   ========================================================================== */
+
+/* ============ RESET ============ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ============ COLORS ============
+   All colors live here as variables, so changing the palette later
+   only means editing this one block. */
+:root {
+  --color-bg: #ffffff;
+  --color-text: #000000;
+  --color-text-muted: #555555;
+  --color-text-soft: #222222;
+  --color-border: #f3f3f3;
+  --color-fill: #eeeeee;
+  --color-fill-hover: #e0e0e0;
+  --color-pill: #d9d9d9;
+  --color-link: #4b72ff;
+  --color-link-hover: #3457d6;
+
+  /* Added for the email modal's success / error / overlay states */
+  --color-success: #1a7f37;
+  --color-success-bg: #eaf7ee;
+  --color-error: #c92a2a;
+  --color-error-bg: #fdecec;
+  --color-overlay: rgba(0, 0, 0, 0.5);
+}
+
+/* ============ TYPOGRAPHY ============ */
+body {
+  font-family: 'Roboto Mono', 'Courier New', monospace;
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+h1, h2 {
+  line-height: 1.2;
+}
+
+/* ============ LAYOUT ============ */
+.wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ============ ACCESSIBILITY HELPER ============
+   Hides something visually while keeping it readable by screen
+   readers. Used for the "real" tech list behind the carousel. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============ COMPONENT: CARD ============
+   Used by every section (About, Education, Tech Stack, Projects,
+   Certificates, Contact) so they all share the same border/spacing. */
+.card {
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  padding: 24px 20px;
+}
+
+.card-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+/* ============ COMPONENT: BUTTON ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-fill);
+  padding: 12px 20px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--color-text);
+  cursor: pointer;
+  border: none;
+}
+
+.btn:hover {
+  background: var(--color-fill-hover);
+}
+
+/* "Primary" variant — used for the Send button, so the main action
+   stands out from Cancel using the site's existing blue link color. */
+.btn--primary {
+  background: var(--color-link);
+  color: #ffffff;
+  position: relative;
+  justify-content: center;
+  min-width: 110px;
+}
+
+.btn--primary:hover {
+  background: var(--color-link-hover);
+}
+
+.btn--primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* "Secondary" variant — just reuses the regular .btn look, kept as
+   its own class in case you want to restyle Cancel differently later. */
+.btn--secondary {
+  background: var(--color-fill);
+}
+
+/* ============ COMPONENT: EMAIL MODAL ============ */
+
+/* Full-screen dark backdrop behind the dialog box */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+
+  /* Starts invisible; JS adds "is-visible" a frame after removing
+     the "hidden" attribute, which triggers this fade-in. */
+  opacity: 0;
+  transition: opacity 0.25s ease;
+
+}
+
+/* The .modal-overlay rule above sets display:flex, which — due to
+   CSS specificity — can override the browser's default [hidden]
+   behavior. This rule makes sure it's really display:none while
+   the hidden attribute is present. */
+.modal-overlay[hidden] {
+  display: none;
+}
+
+.modal-overlay.is-visible {
+  opacity: 1;
+}
+
+/* The dialog box itself */
+.modal {
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 20px;
+
+  /* Starts slightly shrunk + shifted down, scales/slides into place
+     at the same time the overlay fades in. */
+  transform: scale(0.95) translateY(10px);
+  transition: transform 0.25s ease;
+}
+
+.modal-overlay.is-visible .modal {
+  transform: scale(1) translateY(0);
+}
+
+.modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal__title {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.modal__close {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+}
+
+.modal__close:hover {
+  color: var(--color-text);
+}
+
+.modal__desc {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+/* ---- Form fields ---- */
+.email-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.required {
+  color: var(--color-error);
+}
+
+.form-field input,
+.form-field textarea {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-link);
+}
+
+/* Red border on a field once it's been marked invalid by script.js */
+.form-field.has-error input,
+.form-field.has-error textarea {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  font-size: 12px;
+  color: var(--color-error);
+  min-height: 14px; /* reserves space so layout doesn't jump when an error appears */
+}
+
+/* ---- Status message (loading / success / error banner) ---- */
+.form-status {
+  font-size: 13px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 6px;
+  transition: padding 0.2s ease;
+}
+
+.form-status:not(:empty) {
+  padding: 10px 12px;
+}
+
+.form-status.is-loading {
+  color: var(--color-text-muted);
+  background: var(--color-fill);
+}
+
+.form-status.is-success {
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+.form-status.is-error {
+  color: var(--color-error);
+  background: var(--color-error-bg);
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+/* Small spinning circle shown inside the Send button while sending.
+   Hidden by default, only shown when script.js adds "is-loading". */
+.btn__spinner {
+  display: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+}
+
+.btn--primary.is-loading .btn__label {
+  display: none;
+}
+
+.btn--primary.is-loading .btn__spinner {
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Makes the "email me anytime." link look and behave like the other
+   inline links, even though it's a <button> under the hood now. */
+.link-blue--button {
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ============ HERO / HEADER SECTION ============ */
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.header__photo {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  object-position: top;
+  flex-shrink: 0;
+}
+
+.header__info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.header__name {
+  font-size: 26px;
+  font-weight: 500;
+}
+
+.header__location {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.header__title {
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.header__actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ============ ABOUT ============ */
+.about-text {
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+/* ============ EDUCATION ============ */
+.education-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.education-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.education-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.education-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.education-school {
+  font-size: 14px;
+}
+
+.education-year {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.education-degree {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-soft);
+  margin-top: 4px;
+}
+
+/* ============ TECH STACK CAROUSEL ============
+   .tech-carousel is the "window" — overflow:hidden crops anything
+   sliding outside its edges. .tech-track is the long strip of logos
+   that actually moves. No box/background on each item — just the
+   logo and label sitting plainly on the card's white background. */
+.tech-carousel {
+  overflow: hidden;
+  width: 100%;
+}
+
+.tech-track {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  width: max-content; /* let it be as wide as its content (2 full sets) */
+
+  /* Slides the strip left by exactly half its own width. Because the
+     first half and second half are identical logo sets, the instant
+     it finishes, it looks unchanged — so the loop is invisible. */
+  animation: tech-scroll 25s linear infinite;
+}
+
+@keyframes tech-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* Pause the scroll on hover/keyboard-focus (desktop) so people can
+   actually read a logo without it sliding away. JS adds/removes
+   "is-paused" too, for tapping on touchscreens (see script.js). */
+.tech-carousel:hover .tech-track,
+.tech-track:focus-within,
+.tech-track.is-paused {
+  animation-play-state: paused;
+}
+
+.tech-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0; /* never let flexbox squash these */
+}
+
+.tech-logo {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+/* ============ SHARED SECTION HEADER ============
+   Used above Projects, Certificates, and Contact — the small label,
+   big headline, and centered description text. */
+.section-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.section-label {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.section-headline {
+  font-size: 22px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.section-sub {
+  font-size: 14px;
+  margin-top: 12px;
+  max-width: 560px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+  color: var(--color-text-soft);
+}
+
+/* ============ PROJECTS ============ */
+.projects-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.project-card {
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card__img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.project-card__body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.project-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.project-card__name {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.project-card__year {
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  background: var(--color-pill);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.project-card__desc {
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+/* ============ CERTIFICATES ============ */
+.cert-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.cert-card {
+  background: var(--color-bg);
+  border: 2px solid var(--color-border);
+  border-radius: 10px;
+  width: 100%;
+  max-width: 380px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.cert-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ============ CONTACT ============ */
+.contact-wrap {
+  text-align: center;
+}
+
+.link-blue {
+  color: var(--color-link);
+}
+
+.link-blue:hover {
+  text-decoration: underline;
+}
+
+/* ============ FOOTER ============ */
+footer {
+  border-top: 2px solid var(--color-border);
+  padding: 20px 0 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 300;
+  color: var(--color-text-muted);
+}
+
+/* ============ ACCESSIBILITY ============ */
+
+/* Visible keyboard focus outline on every interactive element */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+}
+
+/* Respect users who've asked for reduced motion at the OS level.
+   script.js checks this same setting before animating anything. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Without this, the carousel would freeze mid-scroll with half its
+     logos clipped out of view. Instead, drop the sliding behavior
+     entirely: let the strip wrap onto multiple lines like a normal
+     grid, and hide the duplicate set so nothing repeats. */
+  .tech-track {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .tech-item--dup {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE — mobile-first. Base rules above target small phones.
+   Each media query below adds styles for bigger screens only.
+   ========================================================================== */
+
+/* ---- ~480px and up: slightly larger phones ---- */
+@media (min-width: 480px) {
+  .header__photo {
+    width: 160px;
+    height: 160px;
+  }
+
+  .header__name {
+    font-size: 30px;
+  }
+}
+
+/* ---- ~768px and up: tablets ---- */
+@media (min-width: 768px) {
+  .wrapper {
+    padding: 48px 24px;
+    gap: 32px;
+  }
+
+  main {
+    gap: 32px;
+  }
+
+  .card {
+    padding: 36px;
+  }
+
+  .header__photo {
+    width: 200px;
+    height: 200px;
+  }
+
+  .header__name {
+    font-size: 40px;
+  }
+
+  .header__title {
+    font-size: 22px;
+  }
+
+  .education-school {
+    font-size: 16px;
+  }
+
+  .section-headline {
+    font-size: 30px;
+  }
+
+  .section-sub {
+    font-size: 15px;
+  }
+
+  .modal {
+    padding: 32px;
+  }
+
+  .tech-item {
+    font-size: 15px;
+  }
+
+  .tech-logo {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* ---- ~1024px and up: desktop ---- */
+@media (min-width: 1024px) {
+  .header__name {
+    font-size: 44px;
+  }
+
+  .project-card,
+  .cert-card {
+    max-width: 400px;
+  }
+}
