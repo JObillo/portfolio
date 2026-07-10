@@ -1,7 +1,7 @@
 /* ==========================================================================
    style.css
-   Sections: Reset -> Colors -> Typography -> Layout -> Components ->
-   Page Sections -> Accessibility -> Responsive (mobile-first)
+   Sections: Reset -> Colors -> Typography -> Pixel Background -> Layout ->
+   Components -> Page Sections -> Accessibility -> Responsive (mobile-first)
    ========================================================================== */
 
 /* ============ RESET ============ */
@@ -51,10 +51,41 @@ body {
   color: var(--color-text);
   min-height: 100vh;
   line-height: 1.5;
+
+  /* Lets .pixel-bg (position: absolute) below anchor itself to the
+     page instead of jumping to the browser viewport. */
+  position: relative;
+
+  /* Guarantees the pixel canvas can never cause a horizontal scrollbar. */
+  overflow-x: hidden;
 }
 
 h1, h2 {
   line-height: 1.2;
+}
+
+/* ============ DECORATIVE: TOP PIXEL PATTERN ============
+   A grid of tiny flickering squares, drawn onto <canvas id="pixelCanvas">
+   by script.js (see "PIXEL BACKGROUND (FLICKERING GRID)" there) — real
+   randomized pixels that continuously re-roll their opacity, not a
+   repeating CSS tile. This rule only handles the canvas's size,
+   position, and fade-out; all the actual drawing happens in JS. */
+.pixel-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block; /* canvas defaults to inline, which leaves a stray gap under it */
+  width: 100%;
+  height: 420px; /* how far down the texture can reach before it's fully faded */
+  pointer-events: none; /* never blocks clicks/taps on the header sitting on top of it */
+  z-index: 0;
+
+  /* Fades the whole strip from fully visible at the very top edge
+     to completely see-through partway down, so it blends into the
+     plain white background instead of stopping with a hard edge.
+     (-webkit- prefix needed for Safari support.) */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 10%, transparent 70%);
+          mask-image: linear-gradient(to bottom, #000 0%, #000 10%, transparent 70%);
 }
 
 /* ============ LAYOUT ============ */
@@ -65,6 +96,10 @@ h1, h2 {
   display: flex;
   flex-direction: column;
   gap: 24px;
+
+  /* Keeps the real page content stacked visually above .pixel-bg. */
+  position: relative;
+  z-index: 1;
 }
 
 main {

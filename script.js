@@ -1,12 +1,15 @@
 // ============================================================
 // script.js
-// Three independent features live here:
-//   1. Scroll-reveal — cards fade/slide in as they enter view.
-//   2. Email modal — opens a contact form dialog and sends it
+// Four independent features live here:
+//   1. Pixel background (flickering grid) — a grid of tiny squares
+//      drawn on a <canvas> behind the header, each with its own
+//      randomly re-rolling opacity for a soft "static" shimmer.
+//   2. Scroll-reveal — cards fade/slide in as they enter view.
+//   3. Email modal — opens a contact form dialog and sends it
 //      through Web3Forms instead of leaving the page.
-//   3. Tech stack "See All" toggle — swaps between the auto-
+//   4. Tech stack "See All" toggle — swaps between the auto-
 //      scrolling carousel and a static grid of every logo.
-// All three respect prefers-reduced-motion.
+// All four respect prefers-reduced-motion.
 // ============================================================
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -15,7 +18,108 @@ document.addEventListener('DOMContentLoaded', function () {
     '(prefers-reduced-motion: reduce)'
   ).matches;
 
-  // ---------- 1. SCROLL REVEAL ----------
+  // ---------- 1. PIXEL BACKGROUND (FLICKERING GRID) ----------
+  // Draws a grid of tiny squares onto <canvas id="pixelCanvas">, each
+  // with its own random opacity. On every animation frame, each
+  // square has a small chance of re-rolling to a brand new random
+  // opacity — some squares stay nearly invisible, some are faint,
+  // and that chance keeps re-triggering continuously, which creates
+  // the soft, ever-changing "static" look. (This is the same idea
+  // behind Magic UI's Flickering Grid component, written here in
+  // plain JS/canvas instead of a React library.)
+  const pixelCanvas = document.getElementById('pixelCanvas');
+
+  if (pixelCanvas) {
+    const ctx = pixelCanvas.getContext('2d');
+
+    const SQUARE_SIZE = 3;      // each pixel's width/height, in CSS px — kept small on purpose
+    const GRID_GAP = 3;         // empty space between pixels, so the grid reads clearly (not solid)
+    const MAX_OPACITY = 0.22;   // how dark a "fully on" pixel gets — kept light and subtle
+    const FLICKER_CHANCE = 0.3; // higher = pixels re-roll more often per second
+
+    let cols = 0;
+    let rows = 0;
+    let squares = [];
+    let dpr = window.devicePixelRatio || 1;
+    let lastTime = 0;
+
+    // Sizes the canvas to match its own CSS box (scaled for sharp
+    // pixels on high-DPI screens) and builds a fresh grid of
+    // squares, each starting at its own random opacity.
+    function setupGrid() {
+      const rect = pixelCanvas.getBoundingClientRect();
+      dpr = window.devicePixelRatio || 1;
+
+      pixelCanvas.width = rect.width * dpr;
+      pixelCanvas.height = rect.height * dpr;
+
+      const step = SQUARE_SIZE + GRID_GAP;
+      cols = Math.floor(rect.width / step);
+      rows = Math.floor(rect.height / step);
+
+      squares = new Array(cols * rows);
+      for (let i = 0; i < squares.length; i++) {
+        squares[i] = Math.random() * MAX_OPACITY;
+      }
+    }
+
+    // Paints every square at its current opacity.
+    function draw() {
+      const step = (SQUARE_SIZE + GRID_GAP) * dpr;
+      const size = SQUARE_SIZE * dpr;
+
+      ctx.clearRect(0, 0, pixelCanvas.width, pixelCanvas.height);
+
+      for (let col = 0; col < cols; col++) {
+        for (let row = 0; row < rows; row++) {
+          const opacity = squares[col * rows + row];
+          ctx.fillStyle = 'rgba(0, 0, 0, ' + opacity + ')';
+          ctx.fillRect(col * step, row * step, size, size);
+        }
+      }
+    }
+
+    // The animation loop. deltaTime (seconds since the last frame)
+    // keeps the flicker speed consistent no matter the screen's
+    // refresh rate — without it, a 144Hz screen would flicker much
+    // faster than a 60Hz one.
+    function tick(now) {
+      const deltaTime = (now - lastTime) / 1000;
+      lastTime = now;
+
+      for (let i = 0; i < squares.length; i++) {
+        if (Math.random() < FLICKER_CHANCE * deltaTime) {
+          squares[i] = Math.random() * MAX_OPACITY;
+        }
+      }
+
+      draw();
+      requestAnimationFrame(tick);
+    }
+
+    setupGrid();
+    draw();
+
+    // Only animate if the person hasn't asked for reduced motion —
+    // otherwise it's left as a single still frame of random pixels.
+    if (!prefersReducedMotion) {
+      requestAnimationFrame(tick);
+    }
+
+    // Rebuilds the grid on resize so it always fills the header area
+    // correctly instead of stretching. Debounced so it doesn't
+    // refire dozens of times while a window is being dragged.
+    let resizeTimeout;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(function () {
+        setupGrid();
+        draw();
+      }, 200);
+    });
+  }
+
+  // ---------- 2. SCROLL REVEAL ----------
   if (!prefersReducedMotion) {
     const revealTargets = document.querySelectorAll('.header, .card, footer');
 
@@ -40,7 +144,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // ---------- 2. EMAIL MODAL ----------
+  // ---------- 3. EMAIL MODAL ----------
 
   // Paste your free Web3Forms access key here. Get one at web3forms.com
   // (just enter your email — no signup form, no password).
@@ -243,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
   });
 
-  // ---------- 3. TECH STACK "SEE ALL" TOGGLE ----------
+  // ---------- 4. TECH STACK "SEE ALL" TOGGLE ----------
   const techToggleBtn = document.getElementById('techToggleBtn');
   const techCarousel = document.getElementById('techCarousel');
   const techGridWrapper = document.getElementById('techGridWrapper');
